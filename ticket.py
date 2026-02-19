@@ -19,7 +19,7 @@ PRIZE_MESSAGES = {
     2: "FreePlay 500",
     3: "FreePlay 200",
     4: "FreePlay 150",
-    5: "FreePlay 50",
+    5: "FreePlay 250",
     6: "FreePlay 1000"
 }
 
@@ -54,7 +54,6 @@ def print_ticket(prize_text):
         printer.print_text("Válido una vez por cliente por jornada\n", align='center', font='B')
         printer.print_text("Solo se podrá canjear el beneficio en\n", font='B', align='center')
         printer.print_text("la jornada que se emita el ticket\n", font='B', align='center')
-        printer.print_text("jornada que se emita el ticket\n", font='B', align='center')
         printer.print_text("La vigencia de uso del FreePlay\n", font='B', align='center')
         printer.print_text("es de 1 jornada\n", font='B', align='center')
 
