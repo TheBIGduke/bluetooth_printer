@@ -2,8 +2,19 @@ import asyncio
 import websockets
 import json
 import os
+import logging
 from datetime import datetime
 from printer_driver import BluetoothPrinter
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s [%(levelname)s] %(message)s',
+    handlers=[
+        logging.FileHandler(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ticket.log")),
+        logging.StreamHandler()
+    ]
+)
 
 # Spanish month names
 MONTHS_ES = {
@@ -61,16 +72,16 @@ def print_ticket(prize_text):
         printer.feed(3) # Give room to tear off
         return True, "Ticket printed successfully"
     except Exception as e:
-        print(f"Printing error: {e}")
+        logging.error(f"Printing error: {e}")
         return False, str(e)
     finally:
         printer.close()
 
 async def handler(websocket):
-    print("Client connected")
+    logging.info("Client connected")
     try:
         async for message in websocket:
-            print(f"Received: {message}")
+            logging.info(f"Received: {message}")
             try:
                 data = json.loads(message)
                 command = data.get('command')
@@ -80,7 +91,7 @@ async def handler(websocket):
                     prize_number = data.get('number')
                     prize_text = PRIZE_MESSAGES.get(prize_number, f"Premio #{prize_number}")
                     
-                    print(f"Printing message for prize #{prize_number}: {prize_text}")
+                    logging.info(f"Printing message for prize #{prize_number}: {prize_text}")
 
                     # Run blocking printer code in executor to avoid blocking the event loop
                     loop = asyncio.get_running_loop()
@@ -98,14 +109,14 @@ async def handler(websocket):
             except json.JSONDecodeError:
                 await websocket.send(json.dumps({"status": "error", "message": "Invalid JSON"}))
             except Exception as e:
-                print(f"Error handling message: {e}")
+                logging.error(f"Error handling message: {e}")
                 await websocket.send(json.dumps({"status": "error", "message": str(e)}))
     except websockets.exceptions.ConnectionClosed:
-        print("Client disconnected")
+        logging.info("Client disconnected")
 
 async def main():
     async with websockets.serve(handler, "0.0.0.0", 5000):
-        print("WebSocket server started on port 5000")
+        logging.info("WebSocket server started on port 5000")
         await asyncio.get_running_loop().create_future()  # run forever
 
 if __name__ == "__main__":
